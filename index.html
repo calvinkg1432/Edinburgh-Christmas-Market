@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《愛丁堡聖誕市集的神秘氣味》出版預覽版繪本</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 典雅繪本襯線體與易讀黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#0f172a',
+            burgundy: '#7f1d1d',
+            forest: '#14532d',
+            parchment: '#faf5eb',
+            gold: '#e5b869',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 書本立體陰影與書脊折痕效果 */
+    .book-shadow {
+      box-shadow:
+        0 25px 60px -12px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(229, 184, 105, 0.25);
+    }
+
+    .book-spine {
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.14) 44%,
+        rgba(0, 0, 0, 0.34) 50%,
+        rgba(0, 0, 0, 0.14) 56%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    /* 羊皮紙紋理感 */
+    .parchment-bg {
+      background-color: #faf5eb;
+      background-image: radial-gradient(rgba(180, 145, 95, 0.08) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    /* 翻頁淡入動畫 */
+    @keyframes spreadFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .spread-animate {
+      animation: spreadFadeIn 0.35s ease-out forwards;
+    }
+
+    /* 飄雪動畫 */
+    @keyframes snowFall {
+      0% {
+        transform: translateY(-10px) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(105vh) translateX(24px);
+        opacity: 0;
+      }
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -12px;
+      color: #ffffff;
+      pointer-events: none;
+      z-index: 5;
+      animation-name: snowFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    /* 文字在深色插圖上的柔和光暈，確保極致可讀性 */
+    .night-text-shadow {
+      text-shadow: 0 2px 10px rgba(5, 10, 24, 0.95), 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 隱藏捲動條 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 列印樣書設定（支援匯出 PDF） */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #book-stage {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .print-all-container {
+        display: block !important;
+      }
+      .print-spread {
+        page-break-after: always;
+        break-after: page;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 16px;
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-100 overflow-x-hidden">
+
+  <!-- 雪花飄落容器 -->
+  <div id="snow-layer" class="no-print" aria-hidden="true"></div>
+
+  <!-- 頂部出版工具列 -->
+  <header class="no-print sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-amber-200/15 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <!-- 書名標誌 -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-serif font-bold text-lg shadow-md shrink-0">
+          狐
+        </span>
+        <div class="truncate">
+          <h1 class="font-serif font-bold text-amber-100 text-sm sm:text-base truncate">
+            愛丁堡聖誕市集的神秘氣味
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            16 頁標準繪本出版預覽版・互動校對模式
+          </p>
+        </div>
+      </div>
+
+      <!-- 工具操作按鈕群 -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <button
+          id="btn-open-upload"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-md cursor-pointer"
+        >
+          <span>🖼️</span>
+          <span>載入我的 4 張原圖</span>
+        </button>
+
+        <button
+          id="btn-toggle-snow"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-100 border border-slate-700 text-xs sm:text-sm transition cursor-pointer"
+          title="開關愛丁堡雪景特效"
+        >
+          <span>❄️</span>
+          <span class="hidden sm:inline">雪花：開</span>
+        </button>
+
+        <button
+          id="btn-print"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm transition cursor-pointer"
+          title="列印或另存為 PDF 出版樣書"
+        >
+          <span>🖨️</span>
+          <span class="hidden md:inline">匯出 PDF 樣書</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 輕量提示條 (取代 alert) -->
+  <div
+    id="toast"
+    class="no-print fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-300/40 text-amber-100 text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- 主舞台：繪本翻頁預覽區 -->
+  <main class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 relative z-10 w-full">
+    <!-- 頁碼與當前跨頁標題 -->
+    <div class="no-print w-full max-w-5xl flex items-center justify-between mb-2.5 px-1 text-xs sm:text-sm text-amber-200/85">
+      <span id="spread-label" class="font-serif font-semibold tracking-wide">封面 Cover</span>
+      <span id="spread-counter" class="text-slate-400">第 1 / 10 跨頁</span>
+    </div>
+
+    <!-- 繪本外框 (支援觸控左右滑動) -->
+    <div class="w-full max-w-5xl relative flex items-center justify-center">
+      <!-- 左翻頁大按鈕 (桌面版) -->
+      <button
+        id="btn-prev-side"
+        type="button"
+        aria-label="上一頁"
+        class="no-print hidden lg:flex items-center justify-center w-11 h-11 rounded-full bg-slate-900/85 hover:bg-amber-400 hover:text-slate-950 text-amber-200 border border-amber-200/25 shadow-xl transition -ml-14 mr-3 shrink-0 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+      </button>
+
+      <!-- 繪本實體畫布 -->
+      <div
+        id="book-stage"
+        class="w-full rounded-2xl overflow-hidden book-shadow bg-slate-900 relative select-none"
+      >
+        <!-- 動態渲染目前跨頁內容 -->
+        <div id="spread-viewport" class="w-full min-h-[480px] sm:min-h-[540px] lg:aspect-[16/10] relative"></div>
+      </div>
+
+      <!-- 右翻頁大按鈕 (桌面版) -->
+      <button
+        id="btn-next-side"
+        type="button"
+        aria-label="下一頁"
+        class="no-print hidden lg:flex items-center justify-center w-11 h-11 rounded-full bg-slate-900/85 hover:bg-amber-400 hover:text-slate-950 text-amber-200 border border-amber-200/25 shadow-xl transition ml-3 -mr-14 shrink-0 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+
+    <!-- 底部翻頁導覽列與分頁縮圖條 -->
+    <div class="no-print w-full max-w-5xl mt-4 flex flex-col gap-3">
+      <!-- 手機／平板友善控制按鈕 -->
+      <div class="flex items-center justify-between gap-3">
+        <button
+          id="btn-prev"
+          type="button"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-100 border border-slate-700 text-sm font-medium transition cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+        >
+          <span>←</span>
+          <span>上一頁</span>
+        </button>
+
+        <p class="hidden sm:block text-xs text-slate-400">
+          提示：可使用鍵盤 <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200">→</kbd> 或滑動畫面翻頁
+        </p>
+
+        <button
+          id="btn-next"
+          type="button"
+          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-semibold transition cursor-pointer disabled:opacity-35 disabled:pointer-events-none"
+        >
+          <span>下一頁</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- 頁次快速跳轉膠囊列 -->
+      <nav id="page-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="繪本頁次導覽"></nav>
+    </div>
+  </main>
+
+  <!-- 載入原圖 Modal 彈窗 -->
+  <div
+    id="upload-modal"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="upload-modal-title"
+  >
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-amber-200/25 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 id="upload-modal-title" class="font-serif font-bold text-lg text-amber-100">
+            🖼️ 載入您的 4 張繪本插圖
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            圖片僅在您的瀏覽器本機預覽，不會上傳至任何伺服器。載入後會自動套用到對應跨頁與特寫圓框！
+          </p>
+        </div>
+        <button
+          id="btn-close-upload"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"
+          aria-label="關閉視窗"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- 4 張圖片上傳格 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- 圖 1 -->
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">圖 1・市集入口聞狐狸味</span>
+              <span id="status-img1" class="text-[11px] text-slate-400">預設插畫</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">對應 P.2–P.3（建議：`1000054961_2.jpg`）</p>
+            <input type="file" accept="image/*" data-slot="img1" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+
+          <!-- 圖 2 -->
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">圖 2・金光閃閃熱飲檔口</span>
+              <span id="status-img2" class="text-[11px] text-slate-400">預設插畫</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">對應 封面 / P.4–P.5（建議：`1000054966.jpg`）</p>
+            <input type="file" accept="image/*" data-slot="img2" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+
+          <!-- 圖 3 -->
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">圖 3・雪夜偶遇野生狐狸</span>
+              <span id="status-img3" class="text-[11px] text-slate-400">預設插畫</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">對應 P.6–P.7 / P.13 圓框（建議：`1000054965.jpg`）</p>
+            <input type="file" accept="image/*" data-slot="img3" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+
+          <!-- 圖 4 -->
+          <label class="group block rounded-xl border border-dashed border-slate-600 hover:border-amber-400 bg-slate-800/50 p-3.5 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-amber-300">圖 4・蘇格蘭國家博物館</span>
+              <span id="status-img4" class="text-[11px] text-slate-400">預設插畫</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-2">對應 P.10–P.11 / P.12 圓框（建議：`1000054964_2.jpg`）</p>
+            <input type="file" accept="image/*" data-slot="img4" class="upload-input block w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-400/20 file:text-amber-200 hover:file:bg-amber-400/30" />
+          </label>
+        </div>
+
+        <!-- 出版資訊客製設定 -->
+        <div class="rounded-xl bg-slate-800/60 border border-slate-700/80 p-4 space-y-3">
+          <h3 class="text-xs font-semibold text-amber-200">出版封面與署名預覽設定</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="input-author" class="block text-[11px] text-slate-400 mb-1">作者署名</label>
+              <input id="input-author" type="text" value="澳門親子旅遊作家" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="input-illustrator" class="block text-[11px] text-slate-400 mb-1">繪圖署名</label>
+              <input id="input-illustrator" type="text" value="奇幻冬夜繪本工作室" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="select-cover-img" class="block text-[11px] text-slate-400 mb-1">封面主視覺選用</label>
+              <select id="select-cover-img" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                <option value="img2">圖 2：熱飲檔口一家四口（溫馨熱鬧）</option>
+                <option value="img3">圖 3：雪夜偶遇野生狐狸（懸疑奇幻）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-800 flex items-center justify-between gap-3 bg-slate-900/90">
+        <button
+          id="btn-reset-imgs"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+        >
+          重設為預設插畫
+        </button>
+        <button
+          id="btn-done-upload"
+          type="button"
+          class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm transition cursor-pointer"
+        >
+          完成並預覽繪本
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 列印專用全書展開容器（平時隱藏，列印時顯示全部跨頁） -->
+  <div id="print-all-root" class="hidden print-all-container"></div>
+
+  <script>
+    /**
+     * 《愛丁堡聖誕市集的神秘氣味》出版預覽電子繪本核心邏輯
+     * 支援：16 頁標準跨頁渲染、本機原圖載入、互動猜謎、探索筆記、鍵盤/觸控翻頁、PDF 列印樣書
+     */
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 狀態管理 (State)
+      // ==========================================
+      const state = {
+        currentSpread: 0,
+        selectedQuizOption: null,
+        snowEnabled: true,
+        coverSlot: 'img2',
+        authorName: '澳門親子旅遊作家',
+        illustratorName: '奇幻冬夜繪本工作室',
+        explorerNote: '',
+        // 使用者上傳的本機圖片 ObjectURL（未上傳時為 null，自動顯示精美內建 SVG 場景）
+        images: {
+          img1: null,
+          img2: null,
+          img3: null,
+          img4: null,
+        },
+      };
+
+      // ==========================================
+      // 2. 精美內建 SVG 繪本場景（作為未載入原圖前的預設視覺）
+      // ==========================================
+      function getFallbackSVG(slot) {
+        if (slot === 'img1') {
+          // 場景 1：愛丁堡市集入口、史考特紀念塔、愛丁堡城堡與漆黑草地
+          return `
+            <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b132b"/>
+                  <stop offset="55%" stop-color="#1c2541"/>
+                  <stop offset="100%" stop-color="#283655"/>
+                </linearGradient>
+                <radialGradient id="lampGlow1" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde68a" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="750" fill="url(#sky1)"/>
+              <!-- 星空與寒風雪點 -->
+              <g fill="#fef3c7" opacity="0.7">
+                <circle cx="140" cy="90" r="2"/><circle cx="290" cy="60" r="1.5"/><circle cx="480" cy="110" r="2"/>
+                <circle cx="670" cy="70" r="2.5"/><circle cx="880" cy="95" r="1.8"/><circle cx="1060" cy="80" r="2"/>
+                <circle cx="210" cy="170" r="1.5"/><circle cx="950" cy="160" r="1.5"/>
+              </g>
+              <!-- 愛丁堡城堡與岩石山丘 -->
+              <path d="M580 420 L650 280 L760 250 L980 245 L1120 310 L1200 420 Z" fill="#172038"/>
+              <g fill="#263354" stroke="#f59e0b" stroke-opacity="0.25" stroke-width="1">
+                <rect x="740" y="185" width="75" height="65"/>
+                <polygon points="735,185 777,155 820,185"/>
+                <rect x="820" y="170" width="110" height="80"/>
+                <polygon points="815,170 875,140 935,170"/>
+                <rect x="935" y="195" width="60" height="55"/>
+              </g>
+              <!-- 城堡暖光窗戶 -->
+              <g fill="#fcd34d" opacity="0.85">
+                <rect x="758" y="205" width="8" height="12"/><rect x="780" y="205" width="8" height="12"/>
+                <rect x="840" y="190" width="9" height="14"/><rect x="865" y="190" width="9" height="14"/>
+                <rect x="890" y="190" width="9" height="14"/><rect x="955" y="210" width="8" height="12"/>
+              </g>
+              <!-- 史考特紀念塔 (哥德尖塔) -->
+              <g fill="#1b243b" stroke="#94a3b8" stroke-opacity="0.2">
+                <polygon points="360,440 385,220 400,115 415,220 440,440"/>
+                <rect x="372" y="290" width="56" height="150"/>
+                <path d="M385 440 Q400 380 415 440 Z" fill="#f59e0b" opacity="0.35"/>
+              </g>
+              <!-- 遠處市集暖金木屋群 -->
+              <g>
+                <rect x="640" y="385" width="120" height="85" fill="#451a03"/>
+                <polygon points="630,385 700,345 770,385" fill="#78350f"/>
+                <rect x="655" y="405" width="90" height="45" fill="#fbbf24" opacity="0.8"/>
+                <rect x="780" y="385" width="120" height="85" fill="#451a03"/>
+                <polygon points="770,385 840,345 910,385" fill="#78350f"/>
+                <rect x="795" y="405" width="90" height="45" fill="#fbbf24" opacity="0.85"/>
+                <rect x="920" y="385" width="130" height="85" fill="#451a03"/>
+                <polygon points="910,385 985,345 1060,385" fill="#78350f"/>
+                <rect x="935" y="405" width="100" height="45" fill="#f59e0b" opacity="0.8"/>
+              </g>
+              <!-- 入口木圍欄與聖誕拱門燈飾 -->
+              <path d="M720 350 Q860 285 1000 350" fill="none" stroke="#166534" stroke-width="14" stroke-linecap="round"/>
+              <path d="M720 350 Q860 285 1000 350" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="4 14"/>
+              <circle cx="720" cy="340" r="60" fill="url(#lampGlow1)"/>
+              <circle cx="1000" cy="340" r="60" fill="url(#lampGlow1)"/>
+              <!-- 漆黑草地與石板小徑 -->
+              <rect x="0" y="455" width="1200" height="295" fill="#13221c"/>
+              <path d="M0 640 Q420 550 760 470 L980 470 Q640 600 220 750 L0 750 Z" fill="#2c3340" opacity="0.85"/>
+              <!-- 寒風呼氣雲霧與一家四口剪影意象 -->
+              <g opacity="0.92">
+                <!-- 小朋友A（墨綠外套＋紅圍巾） -->
+                <ellipse cx="530" cy="690" rx="42" ry="12" fill="#090d16" opacity="0.5"/>
+                <rect x="502" y="560" width="56" height="88" rx="16" fill="#166534"/>
+                <rect x="506" y="546" width="48" height="18" rx="8" fill="#b91c1c"/>
+                <circle cx="530" cy="522" r="24" fill="#f5d0b5"/>
+                <path d="M505 516 Q530 486 555 516 Z" fill="#78350f"/>
+                <circle cx="530" cy="492" r="7" fill="#b91c1c"/>
+                <!-- 呼出白氣 -->
+                <path d="M558 525 Q585 515 612 522 Q592 536 560 532 Z" fill="#e2e8f0" opacity="0.45"/>
+              </g>
+              <!-- 左側父母與家姐背影同行 -->
+              <g opacity="0.88">
+                <rect x="210" y="505" width="48" height="110" rx="14" fill="#1e3a5f"/>
+                <circle cx="234" cy="484" r="19" fill="#f5d0b5"/>
+                <rect x="270" y="515" width="44" height="105" rx="14" fill="#b48a5a"/>
+                <circle cx="292" cy="494" r="18" fill="#f5d0b5"/>
+                <rect x="326" y="512" width="44" height="106" rx="14" fill="#7f1d1d"/>
+                <circle cx="348" cy="492" r="18" fill="#f5d0b5"/>
+                <path d="M332 486 Q348 468 364 486 Z" fill="#e7e5e4"/>
+              </g>
+            </svg>
+          `;
+        }
+
+        if (slot === 'img2') {
+          // 場景 2：金光閃閃的棉花糖熱朱古力檔口、摩天輪與城堡
+          return `
+            <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0c142c"/>
+                  <stop offset="60%" stop-color="#1e293b"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <radialGradient id="goldGlow2" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+                  <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="750" fill="url(#sky2)"/>
+              <!-- 璀璨摩天輪 -->
+              <g transform="translate(610, 310)" stroke="#fde68a" fill="none">
+                <circle r="210" stroke-width="4" opacity="0.85"/>
+                <circle r="175" stroke-width="2" opacity="0.5"/>
+                <circle r="18" fill="#fef08a"/>
+                <g stroke-width="2" opacity="0.65">
+                  <line x1="0" y1="-210" x2="0" y2="210"/><line x1="-210" y1="0" x2="210" y2="0"/>
+                  <line x1="-148" y1="-148" x2="148" y2="148"/><line x1="148" y1="-148" x2="-148" y2="148"/>
+                  <line x1="-80" y1="-194" x2="80" y2="194"/><line x1="80" y1="-194" x2="-80" y2="194"/>
+                  <line x1="-194" y1="-80" x2="194" y2="80"/><line x1="194" y1="-80" x2="-194" y2="80"/>
+                </g>
+                <line x1="-90" y1="260" x2="0" y2="0" stroke="#94a3b8" stroke-width="8"/>
+                <line x1="90" y1="260" x2="0" y2="0" stroke="#94a3b8" stroke-width="8"/>
+              </g>
+              <!-- 左後方愛丁堡城堡剪影 -->
+              <path d="M60 350 L150 265 L350 250 L430 330 L430 430 L60 430 Z" fill="#1e293b"/>
+              <g fill="#334155">
+                <rect x="170" y="210" width="55" height="55"/><rect x="230" y="195" width="75" height="70"/>
+                <rect x="310" y="218" width="40" height="45"/>
+              </g>
+              <g fill="#fcd34d" opacity="0.85">
+                <rect x="186" y="228" width="7" height="10"/><rect x="248" y="215" width="8" height="12"/>
+                <rect x="272" y="215" width="8" height="12"/><rect x="322" y="232" width="6" height="9"/>
+              </g>
+              <!-- 右側金光閃閃熱飲木屋檔口 -->
+              <circle cx="940" cy="360" r="280" fill="url(#goldGlow2)"/>
+              <g>
+                <rect x="740" y="250" width="440" height="450" fill="#451a03" stroke="#92400e" stroke-width="4"/>
+                <polygon points="700,260 960,115 1210,260" fill="#78350f" stroke="#f59e0b" stroke-width="4"/>
+                <!-- 招牌：HOT CHOCOLATE & MARSHMALLOWS -->
+                <rect x="815" y="175" width="275" height="82" rx="10" fill="#29150a" stroke="#fbbf24" stroke-width="3"/>
+                <text x="952" y="210" text-anchor="middle" fill="#fef3c7" font-family="Georgia, serif" font-size="22" font-weight="bold">HOT CHOCOLATE</text>
+                <text x="952" y="238" text-anchor="middle" fill="#fcd34d" font-family="Georgia, serif" font-size="18">&amp; MARSHMALLOWS</text>
+                <!-- 溫暖檔口內燈光與黃銅大鍋 -->
+                <rect x="770" y="280" width="380" height="230" fill="#b45309" opacity="0.35"/>
+                <ellipse cx="970" cy="465" rx="68" ry="52" fill="#d97706" stroke="#fde68a" stroke-width="3"/>
+                <path d="M935 395 Q955 355 940 325 M970 390 Q990 350 975 315 M1005 395 Q1025 355 1010 325" stroke="#fffbeb" stroke-width="4" fill="none" opacity="0.65" stroke-linecap="round"/>
+                <!-- 串燈 -->
+                <g fill="#fef08a">
+                  <circle cx="755" cy="245" r="7"/><circle cx="805" cy="215" r="7"/><circle cx="1105" cy="215" r="7"/>
+                  <circle cx="1155" cy="245" r="7"/><circle cx="820" cy="300" r="6"/><circle cx="950" cy="300" r="6"/><circle cx="1080" cy="300" r="6"/>
+                </g>
+              </g>
+              <!-- 雪地地面 -->
+              <rect x="0" y="560" width="1200" height="190" fill="#cbd5e1" opacity="0.22"/>
+              <!-- 一家四口捧著熱呼呼棉花糖朱古力 -->
+              <g>
+                <!-- 爸爸 -->
+                <rect x="745" y="455" width="96" height="230" rx="28" fill="#1e3a5f"/>
+                <circle cx="793" cy="415" r="34" fill="#f5d0b5"/>
+                <!-- 媽媽 -->
+                <rect x="630" y="475" width="88" height="215" rx="26" fill="#b48a5a"/>
+                <circle cx="674" cy="435" r="32" fill="#f5d0b5"/>
+                <!-- 家姐（酒紅大衣＋米色毛帽） -->
+                <rect x="515" y="465" width="88" height="225" rx="26" fill="#7f1d1d"/>
+                <circle cx="559" cy="425" r="32" fill="#f5d0b5"/>
+                <path d="M526 415 Q559 372 592 415 Z" fill="#e7e5e4"/>
+                <circle cx="559" cy="378" r="11" fill="#e7e5e4"/>
+                <!-- 小朋友A（墨綠外套＋紅圍巾＋棉花糖熱朱古力大杯） -->
+                <rect x="350" y="530" width="128" height="210" rx="34" fill="#166534"/>
+                <rect x="366" y="510" width="96" height="28" rx="12" fill="#b91c1c"/>
+                <circle cx="414" cy="472" r="42" fill="#f5d0b5"/>
+                <path d="M370 462 Q414 412 458 462 Z" fill="#78350f"/>
+                <circle cx="414" cy="416" r="13" fill="#b91c1c"/>
+                <!-- 棉花糖朱古力杯 -->
+                <rect x="446" y="548" width="58" height="62" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
+                <g fill="#ffffff">
+                  <circle cx="462" cy="546" r="9"/><circle cx="476" cy="542" r="9"/><circle cx="490" cy="546" r="9"/>
+                </g>
+              </g>
+            </svg>
+          `;
+        }
+
+        if (slot === 'img3') {
+          // 場景 3：市集出口石牆、復古街燈與可愛的野生紅狐狸
+          return `
+            <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0a1128"/>
+                  <stop offset="65%" stop-color="#1e2d4a"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <radialGradient id="streetLamp" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                  <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="750" fill="url(#sky3)"/>
+              <!-- 背景蘇格蘭石屋 -->
+              <rect x="760" y="210" width="440" height="310" fill="#1e293b"/>
+              <g fill="#fde68a" opacity="0.7">
+                <rect x="820" y="255" width="22" height="30"/><rect x="870" y="255" width="22" height="30"/>
+                <rect x="940" y="255" width="22" height="30"/><rect x="1020" y="255" width="22" height="30"/>
+                <rect x="820" y="315" width="22" height="30"/><rect x="940" y="315" width="22" height="30"/>
+              </g>
+              <!-- 復古石牆與鐵閘 -->
+              <rect x="0" y="240" width="350" height="320" fill="#475569"/>
+              <rect x="530" y="280" width="220" height="270" fill="#334155"/>
+              <g stroke="#0f172a" stroke-width="6">
+                <line x1="385" y1="290" x2="385" y2="550"/><line x1="420" y1="290" x2="420" y2="550"/>
+                <line x1="455" y1="290" x2="455" y2="550"/><line x1="490" y1="290" x2="490" y2="550"/>
+              </g>
+              <!-- 復古街燈與暖金光暈 -->
+              <circle cx="485" cy="180" r="190" fill="url(#streetLamp)"/>
+              <rect x="478" y="215" width="14" height="360" fill="#1e293b"/>
+              <polygon points="462,155 508,155 498,215 472,215" fill="#fef08a" stroke="#1e293b" stroke-width="4"/>
+              <!-- 雪地石板路 -->
+              <rect x="0" y="530" width="1200" height="220" fill="#cbd5e1" opacity="0.88"/>
+              <path d="M0 530 Q300 500 600 535 T1200 525 L1200 750 L0 750 Z" fill="#94a3b8" opacity="0.45"/>
+              <!-- 可愛的橘紅色野生狐狸 -->
+              <g transform="translate(150, 465)">
+                <!-- 毛茸茸大尾巴 -->
+                <path d="M85 110 Q-10 95 -30 155 Q15 190 95 148 Z" fill="#ea580c"/>
+                <path d="M-30 155 Q-10 132 18 144 Q4 176 -30 155 Z" fill="#fffbeb"/>
+                <!-- 狐狸身體 -->
+                <ellipse cx="165" cy="122" rx="85" ry="42" fill="#ea580c"/>
+                <ellipse cx="185" cy="145" rx="45" ry="18" fill="#fffbeb"/>
+                <!-- 狐狸四肢 -->
+                <rect x="115" y="145" width="16" height="58" rx="7" fill="#1c1917"/>
+                <rect x="205" y="145" width="16" height="58" rx="7" fill="#1c1917"/>
+                <rect x="232" y="135" width="15" height="45" rx="7" fill="#1c1917" transform="rotate(-25 232 135)"/>
+                <!-- 狐狸頭與尖耳 -->
+                <polygon points="215,58 232,12 252,55" fill="#ea580c"/>
+                <polygon points="245,55 268,14 278,60" fill="#ea580c"/>
+                <ellipse cx="255" cy="76" rx="42" ry="30" fill="#ea580c"/>
+                <path d="M245 86 Q285 95 305 84 Q282 108 242 98 Z" fill="#fffbeb"/>
+                <circle cx="303" cy="83" r="5" fill="#0f172a"/>
+                <circle cx="268" cy="68" r="4.5" fill="#0f172a"/>
+              </g>
+              <!-- 右側驚喜的一家四口 -->
+              <g opacity="0.94">
+                <rect x="755" y="340" width="84" height="230" rx="22" fill="#334155"/>
+                <circle cx="797" cy="306" r="28" fill="#f5d0b5"/>
+                <rect x="855" y="365" width="76" height="215" rx="22" fill="#7f1d1d"/>
+                <circle cx="893" cy="332" r="26" fill="#f5d0b5"/>
+                <path d="M866 324 Q893 292 920 324 Z" fill="#e7e5e4"/>
+                <rect x="945" y="365" width="78" height="215" rx="22" fill="#b48a5a"/>
+                <circle cx="984" cy="332" r="26" fill="#f5d0b5"/>
+                <!-- 小朋友A指著狐狸 -->
+                <rect x="780" y="475" width="84" height="128" rx="22" fill="#166534"/>
+                <line x1="785" y1="510" x2="715" y2="528" stroke="#166534" stroke-width="20" stroke-linecap="round"/>
+                <circle cx="822" cy="442" r="28" fill="#f5d0b5"/>
+                <path d="M792 435 Q822 400 852 435 Z" fill="#1e3a5f"/>
+              </g>
+            </svg>
+          `;
+        }
+
+        // 場景 4：蘇格蘭國家博物館明亮玻璃穹頂與動物氣味體驗站
+        return `
+          <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="domeLight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="55%" stop-color="#efe8d8"/>
+                <stop offset="100%" stop-color="#dfd3bc"/>
+              </linearGradient>
+            </defs>
+            <rect width="1200" height="750" fill="url(#domeLight)"/>
+            <!-- 維多利亞式白色拱頂玻璃大廳 -->
+            <g stroke="#cbd5e1" stroke-width="4" fill="none">
+              <path d="M180 340 Q600 -80 1020 340"/>
+              <path d="M290 340 Q600 10 910 340"/>
+              <path d="M400 340 Q600 100 800 340"/>
+              <line x1="600" y1="0" x2="600" y2="340"/>
+            </g>
+            <!-- 白色高聳石柱與二樓欄杆 -->
+            <g fill="#f8fafc" stroke="#cbd5e1" stroke-width="2">
+              <rect x="110" y="180" width="26" height="420"/><rect x="280" y="220" width="22" height="360"/>
+              <rect x="898" y="220" width="22" height="360"/><rect x="1064" y="180" width="26" height="420"/>
+              <rect x="110" y="325" width="980" height="18"/>
+            </g>
+            <!-- 懸掛在半空的巨大海洋生物骨架 -->
+            <g transform="translate(460, 220)" fill="none" stroke="#a8a29e" stroke-width="5" stroke-linecap="round">
+              <path d="M0 40 Q120 -20 270 30"/>
+              <ellipse cx="35" cy="35" rx="40" ry="20" fill="#e7e5e4"/>
+              <path d="M90 15 Q95 55 85 70 M120 10 Q125 55 115 70 M150 10 Q155 52 145 66 M180 14 Q185 48 175 60 M210 20 Q215 42 205 52"/>
+            </g>
+            <!-- 木質地板 -->
+            <rect x="0" y="545" width="1200" height="205" fill="#d6b485"/>
+            <!-- 左側玻璃箱與狐狸標本 -->
+            <rect x="30" y="455" width="230" height="155" fill="#e2e8f0" fill-opacity="0.45" stroke="#94a3b8" stroke-width="3"/>
+            <ellipse cx="145" cy="560" rx="58" ry="24" fill="#d97706"/>
+            <circle cx="198" cy="532" r="18" fill="#d97706"/>
+            <!-- 中央木製「動物氣味測試」互動站 -->
+            <rect x="275" y="420" width="380" height="330" rx="10" fill="#784421" stroke="#451a03" stroke-width="4"/>
+            <rect x="305" y="445" width="260" height="145" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+            <text x="435" y="478" text-anchor="middle" fill="#451a03" font-family="Georgia, serif" font-size="16" font-weight="bold">EXPLORE ANIMAL SCENTS - FOX</text>
+            <ellipse cx="435" cy="535" rx="46" ry="20" fill="#ea580c"/>
+            <circle cx="476" cy="512" r="15" fill="#ea580c"/>
+            <!-- 黃銅氣味喇叭 -->
+            <path d="M565 620 L565 565 Q565 540 605 535" fill="none" stroke="#d97706" stroke-width="16" stroke-linecap="round"/>
+            <ellipse cx="622" cy="535" rx="22" ry="42" fill="#f59e0b" stroke="#92400e" stroke-width="4"/>
+            <!-- 小朋友A湊近聞氣味（墨綠外套） -->
+            <g transform="translate(650, 415)">
+              <rect x="35" y="125" width="135" height="210" rx="38" fill="#166534"/>
+              <circle cx="72" cy="82" r="52" fill="#f5d0b5"/>
+              <path d="M22 65 Q70 5 124 65 Q105 38 70 42 Q40 42 22 65 Z" fill="#29150a"/>
+              <circle cx="48" cy="82" r="5" fill="#1c1917"/>
+            </g>
+            <!-- 後方微笑的家長與家姐 -->
+            <g opacity="0.9">
+              <rect x="845" y="425" width="66" height="175" rx="18" fill="#57534e"/>
+              <circle cx="878" cy="396" r="22" fill="#f5d0b5"/>
+              <rect x="920" y="438" width="62" height="165" rx="18" fill="#b48a5a"/>
+              <circle cx="951" cy="408" r="21" fill="#f5d0b5"/>
+              <rect x="990" y="435" width="62" height="168" rx="18" fill="#7f1d1d"/>
+              <circle cx="1021" cy="405" r="21" fill="#f5d0b5"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      /**
+       * 產生某個插圖槽的 HTML（優先使用使用者上傳的原圖，否則呈現 SVG）
+       */
+      function renderArt(slot, extraClass = '') {
+        const customUrl = state.images[slot];
+        if (customUrl) {
+          return `<img src="${customUrl}" alt="繪本插圖 ${slot}" class="w-full h-full object-cover ${extraClass}" />`;
+        }
+        return `<div class="w-full h-full ${extraClass}">${getFallbackSVG(slot)}</div>`;
+      }
+
+      // ==========================================
+      // 3. 定義 10 個標準出版跨頁（對應 16 頁繪本結構）
+      // ==========================================
+      const spreads = [
+        {
+          id: 'cover',
+          pill: '封面',
+          label: '封面 Cover',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] flex flex-col justify-between overflow-hidden bg-slate-950">
+              <div class="absolute inset-0">
+                ${renderArt(state.coverSlot)}
+                <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/20 to-slate-950/80"></div>
+              </div>
+
+              <!-- 頂部燙金書名 -->
+              <div class="relative z-10 text-center px-6 pt-8 sm:pt-12">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs tracking-widest mb-3 backdrop-blur-sm">
+                  <span>✦</span> 蘇格蘭冬日親子探索繪本 <span>✦</span>
+                </div>
+                <h2 class="font-serif font-black text-3xl sm:text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-200 to-amber-500 drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] tracking-wide leading-tight">
+                  愛丁堡聖誕市集的神秘氣味
+                </h2>
+                <p class="mt-2.5 text-amber-100/90 font-serif text-sm sm:text-base night-text-shadow">
+                  The Mysterious Scent of Edinburgh Christmas Market
+                </p>
+              </div>
+
+              <!-- 底部作者與出版社資訊 -->
+              <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-2 px-6 sm:px-10 pb-6 sm:pb-8 text-xs sm:text-sm text-amber-100/90 night-text-shadow">
+                <span>文／${escapeHTML(state.authorName)}　圖／${escapeHTML(state.illustratorName)}</span>
+                <span class="px-3 py-1 rounded-lg bg-slate-950/60 border border-amber-300/30 text-amber-200 text-xs">
+                  出版校對預覽版
+                </span>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'p1',
+          pill: 'P.1 扉頁',
+          label: 'P.1 扉頁 Title Page',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] parchment-bg text-slate-800 flex flex-col items-center justify-center p-8 sm:p-14 text-center overflow-hidden">
+              <!-- 典雅內框 -->
+              <div class="absolute inset-4 sm:inset-7 border border-amber-800/20 rounded-xl pointer-events-none"></div>
+              <div class="absolute inset-5 sm:inset-8 border border-amber-800/10 rounded-lg pointer-events-none"></div>
+
+              <!-- 裝飾星芒與狐狸腳印引導 -->
+              <div class="text-amber-700/70 text-xl tracking-[0.6em] mb-4">❄ ✦ ❄</div>
+              <h2 class="font-serif font-black text-3xl sm:text-4xl text-burgundy tracking-wider mb-4">
+                愛丁堡聖誕市集的神秘氣味
+              </h2>
+              <div class="w-20 h-0.5 bg-amber-700/40 my-3"></div>
+              <p class="font-serif italic text-slate-600 text-base sm:text-lg mt-2">
+                獻給每一位對世界充滿好奇的小小探索家
+              </p>
+
+              <p class="mt-8 text-xs sm:text-sm text-slate-500">
+                文／${escapeHTML(state.authorName)}　・　圖／${escapeHTML(state.illustratorName)}
+              </p>
+
+              <!-- 右下角延伸至翻頁處的小狐狸雪地腳印 SVG -->
+              <svg class="absolute bottom-7 right-8 w-44 h-16 text-amber-900/35 pointer-events-none" viewBox="0 0 220 70" fill="currentColor">
+                <g transform="translate(10,42) rotate(-12)">
+                  <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                </g>
+                <g transform="translate(65,30) rotate(-8)">
+                  <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                </g>
+                <g transform="translate(122,22) rotate(-4)">
+                  <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                </g>
+                <g transform="translate(178,16) rotate(0)">
+                  <ellipse cx="10" cy="12" rx="5" ry="4"/><circle cx="4" cy="4" r="2.2"/><circle cx="10" cy="2" r="2.2"/><circle cx="16" cy="4" r="2.2"/>
+                </g>
+              </svg>
+
+              <span class="absolute bottom-4 left-6 text-xs text-slate-400 font-serif">P.1</span>
+            </div>
+          `,
+        },
+        {
+          id: 'p2-3',
+          pill: 'P.2-3 入口',
+          label: 'P.2 – P.3 跨頁一：寒風裡的神秘氣味',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-slate-950">
+              <div class="absolute inset-0">
+                ${renderArt('img1')}
+                <div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-transparent to-slate-950/65"></div>
+              </div>
+              <!-- 書脊中線 -->
+              <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+              <!-- 左頁 P.2：上方深藍夜空留白區 -->
+              <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                <div class="bg-slate-950/55 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-200/15 space-y-3 text-amber-50 font-serif text-sm sm:text-[15px] leading-relaxed night-text-shadow">
+                  <p>
+                    十二月的愛丁堡，寒風像帶著冰晶的羽毛，輕輕拂過臉龐。來自澳門的小朋友A，第一次踏上這座蘇格蘭古城，與家人共度白色聖誕。
+                  </p>
+                  <p>
+                    這天晚上，華燈初上，一家人興致勃勃地前往著名的愛丁堡聖誕市集。市集坐落在王子街花園一帶，璀璨的摩天輪在夜空中緩緩轉動。就在剛步入市集入口、經過一片漆黑的草地時，小朋友A突然停下腳步，用力抽了抽鼻子，一臉認真地說：
+                  </p>
+                  <p class="text-amber-300 font-bold text-base sm:text-lg tracking-wide">
+                    「咦？這裡有狐狸的味道！」
+                  </p>
+                </div>
+                <span class="hidden md:inline-block text-xs text-amber-100/70 font-serif mt-3">P.2</span>
+              </div>
+
+              <!-- 右頁 P.3：右下角草地暗處排版 -->
+              <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-end">
+                <div class="bg-slate-950/65 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-200/15 text-amber-50 font-serif text-sm sm:text-[15px] leading-relaxed night-text-shadow">
+                  <p>
+                    同行的成年人聽了，紛紛相視而笑。大家深吸了一口氣，除了冷冽的空氣，就只有一股微帶土腥與麝香的奇特氣味。「傻瓜，這附近是一大片草地，那只是冬天青草和泥土的味道啦！」大人們不以為然，拉著他的手，走進了熱鬧的市集裡。
+                  </p>
+                </div>
+                <div class="flex justify-between md:justify-end text-xs text-amber-100/70 font-serif mt-2">
+                  <span class="md:hidden">P.2 – P.3</span>
+                  <span class="hidden md:inline">P.3</span>
+                </div>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'p4-5',
+          pill: 'P.4-5 熱飲',
+          label: 'P.4 – P.5 跨頁二：金光閃閃的棉花糖朱古力',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-slate-950">
+              <div class="absolute inset-0">
+                ${renderArt('img2')}
+                <div class="absolute inset-0 bg-gradient-to-br from-slate-950/75 via-transparent to-slate-950/35"></div>
+              </div>
+              <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+              <!-- 左頁 P.4：左上角夜空處精簡留白，不遮擋摩天輪與一家四口 -->
+              <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                <div class="bg-slate-950/60 backdrop-blur-[2px] rounded-2xl p-4 sm:p-6 border border-amber-300/25 text-amber-50 font-serif text-sm sm:text-base leading-loose night-text-shadow max-w-md">
+                  <p>
+                    市集內燈火通明，一家人開心地四處遊玩，還在一間金光閃閃的熱飲檔口前停下腳步，買了美味香濃、熱呼呼的棉花糖朱古力。大家一邊暖著手、一邊享受著香甜的熱飲，漫步在琳瑯滿目的木屋攤位之間。
+                  </p>
+                </div>
+                <span class="hidden md:inline-block text-xs text-amber-100/80 font-serif">P.4</span>
+              </div>
+
+              <!-- 右頁 P.5：純賞圖留白 -->
+              <div class="relative z-10 p-5 sm:p-8 flex items-end justify-end">
+                <span class="text-xs text-amber-100/80 font-serif bg-slate-950/40 px-2 py-0.5 rounded">
+                  <span class="md:hidden">P.4 – </span>P.5
+                </span>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'p6-7',
+          pill: 'P.6-7 狐狸',
+          label: 'P.6 – P.7 跨頁三：雪夜裡的驚喜偶遇',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-slate-950">
+              <div class="absolute inset-0">
+                ${renderArt('img3')}
+                <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/15 to-transparent"></div>
+              </div>
+              <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+              <!-- 左頁 P.6：上方暗藍夜空 -->
+              <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                <div class="bg-slate-950/60 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-200/20 text-amber-50 font-serif text-sm sm:text-[15px] leading-relaxed night-text-shadow">
+                  <p>
+                    大概十五分鐘後，當他們行至近市集出口處，突然，一道橘紅色的靈巧身影從燈火闌珊的灌木叢裡鑽了出來——竟然是一隻活生生的野生狐狸！牠有著毛茸茸的大尾巴，在冷風中好奇地打量著行人，模樣可愛極了。
+                  </p>
+                </div>
+                <span class="hidden md:inline-block text-xs text-amber-100/80 font-serif">P.6</span>
+              </div>
+
+              <!-- 右頁 P.7：上方夜空製造懸疑翻頁感 -->
+              <div class="relative z-10 p-5 sm:p-8 flex flex-col justify-between">
+                <div class="bg-slate-950/65 backdrop-blur-[2px] rounded-2xl p-4 sm:p-5 border border-amber-300/25 text-amber-50 font-serif text-sm sm:text-[15px] leading-relaxed night-text-shadow">
+                  <p>
+                    眾人先是驚喜得屏住呼吸，忙著掏出手機拍照。直到狐狸輕盈地轉身消失在夜色裡，大家才猛然回過神來，面面相覷，心裡同時冒出一個大大的問號：
+                  </p>
+                </div>
+                <div class="flex justify-end text-xs text-amber-100/80 font-serif mt-2">
+                  <span class="md:hidden">P.6 – </span>P.7
+                </div>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'p8-9',
+          pill: 'P.8-9 猜謎',
+          label: 'P.8 – P.9 跨頁四：互動翻頁猜謎',
+          render: () => {
+            const options = [
+              {
+                key: 'A',
+                title: '選項 A（嗅覺天賦派）',
+                text: '小朋友A天生擁有過人的嗅覺記憶，他曾在澳門的動物園近距離接觸過狐狸，因此一聞就認出來了。',
+                feedback: '很有趣的推想喔！不過澳門的動物園裡真的能近距離聞到野生狐狸味嗎？翻開下一頁看看真相吧！',
+              },
+              {
+                key: 'B',
+                title: '選項 B（博物館探索派）',
+                text: '小朋友A早上曾到過蘇格蘭國家博物館，在二樓的動物探索區裡，親身嗅過狐狸的味道。',
+                feedback: '哇！你的偵探直覺好敏銳！快翻開下一頁，一起走進博物館驗證你的猜想吧！',
+              },
+              {
+                key: 'C',
+                title: '選項 C（當地線人派）',
+                text: '剛才在草地邊，有一位愛丁堡的市集攤販偷偷告訴小朋友A，草叢裡剛剛有狐狸跑過去。',
+                feedback: '原來你猜有神秘線人！到底是不是攤販悄悄通風報信呢？翻開下一頁揭曉答案！',
+              },
+            ];
+
+            const activeFeedback = options.find((o) => o.key === state.selectedQuizOption)?.feedback || '';
+
+            return `
+              <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 bg-gradient-to-br from-[#0c142c] via-[#152242] to-[#0f172a] text-amber-50 overflow-hidden">
+                <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+                <!-- 左頁 P.8：核心謎題與狐狸剪影放大鏡 -->
+                <div class="relative p-6 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-amber-200/10">
+                  <div class="text-amber-300/80 text-xs tracking-widest font-semibold">✦ 動動腦筋時間 ✦</div>
+
+                  <div class="my-auto py-4 flex flex-col items-center text-center">
+                    <!-- 放大鏡＋狐狸剪影 SVG -->
+                    <svg class="w-28 h-28 sm:w-32 sm:h-32 mb-5 text-amber-300 drop-shadow-[0_0_20px_rgba(251,191,36,0.25)]" viewBox="0 0 120 120" fill="none">
+                      <circle cx="52" cy="52" r="36" stroke="currentColor" stroke-width="4" fill="#1e293b" fill-opacity="0.7"/>
+                      <line x1="78" y1="78" x2="106" y2="106" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+                      <path d="M36 62 Q48 40 52 34 L56 44 Q64 42 70 34 L68 54 Q70 68 52 72 Q36 68 36 62 Z" fill="#f97316"/>
+                      <circle cx="46" cy="56" r="2.2" fill="#0f172a"/><circle cx="59" cy="56" r="2.2" fill="#0f172a"/>
+                      <circle cx="52.5" cy="64" r="2.5" fill="#0f172a"/>
+                    </svg>
+
+                    <h3 class="font-serif font-bold text-xl sm:text-2xl text-amber-200 leading-relaxed">
+                      澳門根本沒有野生狐狸，<br/>小朋友A到底是怎麼知道「狐狸味」的？
+                    </h3>
+                    <p class="mt-3 text-sm text-slate-300">
+                      動動腦筋：你猜真相是什麼？<br/>請從右側三個選項中，點選猜猜看結局的真相吧！
+                    </p>
+                  </div>
+
+                  <span class="text-xs text-slate-400 font-serif">P.8</span>
+                </div>
+
+                <!-- 右頁 P.9：三張蘇格蘭復古郵票互動選項卡 -->
+                <div class="relative p-6 sm:p-9 flex flex-col justify-between">
+                  <div class="space-y-3 my-auto">
+                    ${options
+                      .map((opt) => {
+                        const selected = state.selectedQuizOption === opt.key;
+                        return `
+                          <button
+                            type="button"
+                            data-quiz="${opt.key}"
+                            class="quiz-option w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition cursor-pointer ${
+                              selected
+                                ? 'bg-amber-400/20 border-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.2)]'
+                                : 'bg-slate-900/60 border-amber-200/20 hover:border-amber-300/60 hover:bg-slate-800/70'
+                            }"
+                          >
+                            <div class="flex items-center justify-between mb-1">
+                              <span class="font-serif font-bold text-amber-300 text-sm sm:text-base">${opt.title}</span>
+                              <span class="text-xs px-2 py-0.5 rounded-full ${
+                                selected ? 'bg-amber-300 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
+                              }">
+                                ${selected ? '已選擇 ✓' : '點我猜猜'}
+                              </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${opt.text}</p>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+
+                    ${
+                      activeFeedback
+                        ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-300/40 text-amber-100 text-xs sm:text-sm leading-relaxed">
+                             💡 ${activeFeedback}
+                           </div>`
+                        : ''
+                    }
+                  </div>
+
+                  <div class="flex items-center justify-between pt-3 text-xs font-serif">
+                    <span class="text-amber-300/90 animate-pulse">猜好了嗎？翻開下一頁揭曉真相！ →</span>
+                    <span class="text-slate-400">P.9</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          },
+        },
+        {
+          id: 'p10-11',
+          pill: 'P.10-11 博物館',
+          label: 'P.10 – P.11 跨頁五：真相大白・蘇格蘭國家博物館',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 overflow-hidden bg-parchment">
+              <div class="absolute inset-0">
+                ${renderArt('img4')}
+              </div>
+              <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+              <!-- 左頁 P.10：半透明暖羊皮紙底框確保明亮穹頂上文字清晰 -->
+              <div class="relative z-10 p-5 sm:p-7 flex flex-col justify-between">
+                <div class="bg-[#faf5eb]/92 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-amber-900/20 shadow-lg text-slate-800 font-serif text-xs sm:text-[14px] leading-relaxed space-y-2.5">
+                  <div class="inline-block px-3 py-1 rounded-full bg-forest text-amber-50 text-xs sm:text-sm font-bold tracking-wide">
+                    揭曉真實答案：選項 B
+                  </div>
+                  <p>
+                    原來，就在當天早上，一家人剛參觀過著名的<strong>蘇格蘭國家博物館（National Museum of Scotland）</strong>。
+                  </p>
+                  <p>
+                    踏進採光明亮、石柱高聳的中央大廳後，小朋友A便被自然世界展區門口那具氣勢磅礴的暴龍骨架深深吸引。走進動物展區，四周彷彿變成了一座沒有圍欄的奇幻動物園：抬頭望去，巨大的海洋生物模型高高懸掛在半空中，彷彿在頭頂悠游；身旁則是栩栩如生的非洲象、長頸鹿、河馬與北極熊標本，讓人得以近距離觀察牠們的毛髮與神態。
+                  </p>
+                </div>
+                <span class="hidden md:inline-block text-xs text-slate-800 bg-[#faf5eb]/80 px-2 py-0.5 rounded w-fit font-serif">P.10</span>
+              </div>
+
+              <!-- 右頁 P.11：右上角排版，完整保留小朋友聞氣味的焦點 -->
+              <div class="relative z-10 p-5 sm:p-7 flex flex-col justify-between">
+                <div class="bg-[#faf5eb]/92 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-amber-900/20 shadow-lg text-slate-800 font-serif text-xs sm:text-[14px] leading-relaxed">
+                  <p>
+                    大人們忙著在宏偉的標本前拍照留念，充滿好奇心的小朋友A卻一頭鑽進了二樓的動物探索互動區。那裡設有一排專門讓小朋友「用感官體驗動物世界」的互動裝置——有的能模擬昆蟲的複眼視覺，有的能聽見海豚與大象的聲音，而最吸引小朋友A的，是一組<strong>「動物氣味測試」</strong>的嗅覺體驗站。
+                  </p>
+                </div>
+                <div class="flex justify-end">
+                  <span class="text-xs text-slate-800 bg-[#faf5eb]/80 px-2 py-0.5 rounded font-serif">
+                    <span class="md:hidden">P.10 – </span>P.11
+                  </span>
+                </div>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'p12-13',
+          pill: 'P.12-13 印證',
+          label: 'P.12 – P.13 跨頁六：從好奇心到真實印證',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 parchment-bg text-slate-800 overflow-hidden">
+              <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+              <!-- 串聯左右圓框的金色香氛虛線（桌面版顯示） -->
+              <svg class="hidden md:block absolute top-24 left-1/2 -translate-x-1/2 w-48 h-24 pointer-events-none z-10 text-amber-600/60" viewBox="0 0 200 90" fill="none">
+                <path d="M5 55 Q60 10 100 45 T195 35" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+                <text x="100" y="24" text-anchor="middle" fill="#b45309" font-size="11" font-family="serif">氣味記憶的連結 ✦</text>
+              </svg>
+
+              <!-- 左頁 P.12：博物館氣味喇叭圓框特寫 -->
+              <div class="relative p-6 sm:p-9 flex flex-col justify-between items-center text-center border-b md:border-b-0 border-amber-900/10">
+                <div class="flex flex-col items-center">
+                  <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden border-4 border-amber-700/35 shadow-xl bg-amber-100 relative">
+                    ${renderArt('img4', 'scale-125 object-center')}
+                  </div>
+                  <span class="mt-2.5 text-[11px] font-semibold tracking-wider text-amber-800 bg-amber-200/60 px-3 py-0.5 rounded-full">
+                    上午・蘇格蘭國家博物館
+                  </span>
+                </div>
+
+                <p class="mt-5 font-serif text-sm sm:text-[15px] leading-loose text-slate-700 text-left">
+                  他踮起腳尖，好奇地湊近每一個氣味孔，逐一按壓並用力聞了聞。當他試到「狐狸」的氣味按鈕時，一股濃烈、獨特又帶點草木與野性交織的麝香味撲鼻而來。他不僅覺得新奇，還仔細讀了旁邊的介紹牌，記住了這就是野生狐狸用來標記領地的味道。
+                </p>
+
+                <span class="self-start text-xs text-slate-400 font-serif mt-3">P.12</span>
+              </div>
+
+              <!-- 右頁 P.13：雪地野生狐狸圓框特寫 -->
+              <div class="relative p-6 sm:p-9 flex flex-col justify-between items-center text-center">
+                <div class="flex flex-col items-center">
+                  <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden border-4 border-burgundy/40 shadow-xl bg-slate-900 relative">
+                    ${renderArt('img3', 'scale-125 object-left-bottom')}
+                  </div>
+                  <span class="mt-2.5 text-[11px] font-semibold tracking-wider text-burgundy bg-rose-100 px-3 py-0.5 rounded-full">
+                    晚上・愛丁堡聖誕市集出口
+                  </span>
+                </div>
+
+                <p class="mt-5 font-serif text-sm sm:text-[15px] leading-loose text-slate-700 text-left">
+                  沒想到才過了半天，晚上剛踏入愛丁堡聖誕市集的草地旁，這股似曾相識的氣味竟真實地飄進了他的鼻子裡。即便大人們一開始不以為然，小朋友A依然相信自己的親身體驗，直到十五分鐘後親眼看見野生狐狸現身，終於印證了這個奇妙的發現！
+                </p>
+
+                <span class="self-end text-xs text-slate-400 font-serif mt-3">P.13</span>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'p14-15',
+          pill: 'P.14-15 結語',
+          label: 'P.14 給小讀者的話 ＆ P.15 小小探索家筆記／版權頁',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] grid grid-cols-1 md:grid-cols-2 parchment-bg text-slate-800 overflow-hidden">
+              <div class="hidden md:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 book-spine pointer-events-none z-20"></div>
+
+              <!-- 左頁 P.14：給小讀者的話（復古花邊框） -->
+              <div class="relative p-6 sm:p-9 flex flex-col justify-between border-b md:border-b-0 border-amber-900/10">
+                <div class="border-2 border-double border-amber-800/35 rounded-2xl p-5 sm:p-6 bg-white/45 flex-1 flex flex-col justify-center">
+                  <div class="text-center mb-4">
+                    <span class="text-forest text-sm">🌿 ✦ 🌿</span>
+                    <h3 class="font-serif font-black text-xl sm:text-2xl text-burgundy mt-1">給小讀者的話</h3>
+                  </div>
+
+                  <div class="font-serif text-sm sm:text-[15px] leading-loose text-slate-700 space-y-4">
+                    <p>
+                      古人說：<strong class="text-burgundy">「讀萬卷書，不如行萬里路。」</strong>書本能教會我們狐狸的模樣，卻無法傳遞牠的氣味。當小朋友A親自走進蘇格蘭國家博物館，用眼睛看、用手去按、用鼻子去聞，知識就不再是紙上冰冷的文字，而是化作了鮮活的五感記憶；當晚在愛丁堡街頭的偶遇，更讓他在真實世界中印證了所學。
+                    </p>
+                    <p>
+                      更重要的是，這場聖誕奇遇告訴我們：<strong class="text-forest">真正的知識，始於一顆充滿好奇與勇於發現的心。</strong>在旅途中，如果大人們只顧著趕路，很容易錯過藏在細節裡的驚喜；唯有像小朋友A一樣，對身邊的事物保持敏銳的觀察力，勇於探索、大膽假設，並在生活中小心求證，整個世界都會成為我們最精彩的教室。
+                    </p>
+                  </div>
+                </div>
+                <span class="text-xs text-slate-400 font-serif mt-3">P.14</span>
+              </div>
+
+              <!-- 右頁 P.15：互動探索筆記＋正式出版版權頁 -->
+              <div class="relative p-6 sm:p-9 flex flex-col justify-between gap-4">
+                <!-- 上半頁：小小探索家筆記 -->
+                <div class="rounded-2xl border-2 border-dashed border-amber-700/40 bg-amber-50/70 p-4 sm:p-5 flex-1 flex flex-col">
+                  <h4 class="font-serif font-bold text-base text-forest flex items-center gap-1.5">
+                    <span>🔍</span> 我的五感發現小筆記
+                  </h4>
+                  <p class="text-xs text-slate-500 mt-1 mb-2.5">
+                    你最近在旅途或生活中，有沒有聞到、看到或發現什麼特別的事物呢？寫下來跟爸媽分享吧！
+                  </p>
+                  <textarea
+                    id="explorer-note-input"
+                    rows="4"
+                    placeholder="例如：今天我在公園裡聞到了雨後青草和桂花的香味……"
+                    class="w-full flex-1 rounded-xl bg-white/85 border border-amber-800/20 p-3 text-sm text-slate-700 font-serif focus:outline-none focus:border-amber-600 resize-none"
+                  >${escapeHTML(state.explorerNote)}</textarea>
+                </div>
+
+                <!-- 下半頁：出版版權頁 -->
+                <div class="rounded-xl bg-amber-900/5 border border-amber-900/15 p-3.5 text-[11px] text-slate-600 space-y-1 leading-relaxed">
+                  <div class="font-serif font-bold text-slate-800 text-xs mb-1">《愛丁堡聖誕市集的神秘氣味》版權頁</div>
+                  <div>作者：${escapeHTML(state.authorName)}　｜　繪圖：${escapeHTML(state.illustratorName)}</div>
+                  <div>開本規格：26 × 19 cm 橫式全彩精裝繪本（16 頁）</div>
+                  <div>出版日期：2026 年 12 月初版　｜　ISBN：978-999-XXXX-XX-X（預留）</div>
+                </div>
+
+                <span class="self-end text-xs text-slate-400 font-serif">P.15</span>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'back-cover',
+          pill: '封底',
+          label: '封底 Back Cover',
+          render: () => `
+            <div class="relative w-full h-full min-h-[480px] sm:min-h-[540px] bg-gradient-to-b from-[#0b132b] via-[#172544] to-[#1e293b] text-amber-50 flex flex-col justify-between p-8 sm:p-14 overflow-hidden">
+              <!-- 背景星點 -->
+              <div class="absolute inset-0 opacity-40 pointer-events-none" style="background-image: radial-gradient(#fde68a 1px, transparent 1px); background-size: 48px 48px;"></div>
+
+              <div class="relative z-10 max-w-xl mx-auto my-auto text-center space-y-5">
+                <div class="text-amber-300 text-sm tracking-[0.5em]">✦ ❄ ✦</div>
+                <p class="font-serif text-base sm:text-lg leading-loose text-amber-50/95">
+                  寒風凜冽的愛丁堡聖誕夜，來自澳門的小朋友A剛踏進市集入口，竟聞到一股神秘的「狐狸味」！大人們都笑稱那只是草地與泥土的味道，直到十五分鐘後，一隻活生生的野生狐狸真的從灌木叢裡現身了……
+                </p>
+                <p class="font-serif text-sm sm:text-base leading-loose text-amber-200/90">
+                  澳門沒有野生狐狸，小朋友A究竟是怎麼認出這股氣味的？<br/>
+                  快打開書頁，跟著他一起走進蘇格蘭的冬日奇遇，找尋答案吧！
+                </p>
+
+                <!-- 漸行漸遠的小狐狸雪地剪影 -->
+                <div class="pt-4 flex justify-center">
+                  <svg class="w-40 h-16 text-amber-400/80" viewBox="0 0 200 80" fill="currentColor">
+                    <path d="M72 52 Q52 46 44 62 Q58 72 78 60 Z" opacity="0.9"/>
+                    <ellipse cx="96" cy="54" rx="22" ry="12"/>
+                    <circle cx="118" cy="40" r="10"/>
+                    <polygon points="111,33 115,20 120,32"/>
+                    <polygon points="118,32 124,20 126,34"/>
+                    <rect x="82" y="60" width="4" height="14" rx="2"/>
+                    <rect x="104" y="60" width="4" height="14" rx="2"/>
+                    <path d="M20 74 Q100 66 180 74" stroke="#cbd5e1" stroke-width="2" fill="none" opacity="0.4"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- 封底條碼與定價預留區 -->
+              <div class="relative z-10 flex items-end justify-between gap-4 pt-4 border-t border-amber-200/15">
+                <div class="text-xs text-slate-400 font-serif">
+                  適讀年齡：4–10 歲親子共讀／自主閱讀
+                </div>
+                <div class="bg-white text-slate-900 rounded-lg px-3 py-2 flex flex-col items-center shadow-md">
+                  <div class="flex items-end gap-[2px] h-7">
+                    <span class="w-[2px] h-full bg-slate-900"></span><span class="w-[1px] h-full bg-slate-900"></span>
+                    <span class="w-[3px] h-full bg-slate-900"></span><span class="w-[1px] h-full bg-slate-900"></span>
+                    <span class="w-[2px] h-full bg-slate-900"></span><span class="w-[3px] h-full bg-slate-900"></span>
+                    <span class="w-[1px] h-full bg-slate-900"></span><span class="w-[2px] h-full bg-slate-900"></span>
+                    <span class="w-[1px] h-full bg-slate-900"></span><span class="w-[3px] h-full bg-slate-900"></span>
+                    <span class="w-[2px] h-full bg-slate-900"></span><span class="w-[1px] h-full bg-slate-900"></span>
+                  </div>
+                  <span class="text-[9px] font-mono tracking-widest mt-0.5">9789990000000</span>
+                </div>
+              </div>
+            </div>
+          `,
+        },
+      ];
+
+      // ==========================================
+      // 4. DOM 元素與工具函式
+      // ==========================================
+      const viewport = document.getElementById('spread-viewport');
+      const spreadLabel = document.getElementById('spread-label');
+      const spreadCounter = document.getElementById('spread-counter');
+      const pagePills = document.getElementById('page-pills');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnPrevSide = document.getElementById('btn-prev-side');
+      const btnNextSide = document.getElementById('btn-next-side');
+      const uploadModal = document.getElementById('upload-modal');
+      const toastEl = document.getElementById('toast');
+      const snowLayer = document.getElementById('snow-layer');
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'pointer-events-none');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'pointer-events-none');
+          toastEl.classList.remove('opacity-100');
+        }, 2600);
+      }
+
+      // ==========================================
+      // 5. 渲染引擎
+      // ==========================================
+      function renderSpread() {
+        try {
+          const item = spreads[state.currentSpread];
+          viewport.innerHTML = `<div class="w-full h-full spread-animate">${item.render()}</div>`;
+          spreadLabel.textContent = item.label;
+          spreadCounter.textContent = `第 ${state.currentSpread + 1} / ${spreads.length} 跨頁`;
+
+          const isFirst = state.currentSpread === 0;
+          const isLast = state.currentSpread === spreads.length - 1;
+          btnPrev.disabled = isFirst;
+          btnPrevSide.disabled = isFirst;
+          btnNext.disabled = isLast;
+          btnNextSide.disabled = isLast;
+
+          // 綁定互動猜謎按鈕事件 (P.8-9)
+          viewport.querySelectorAll('.quiz-option').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.selectedQuizOption = btn.getAttribute('data-quiz');
+              renderSpread();
+            });
+          });
+
+          // 綁定探索家筆記輸入事件 (P.15)
+          const noteInput = viewport.querySelector('#explorer-note-input');
+          if (noteInput) {
+            noteInput.addEventListener('input', (e) => {
+              state.explorerNote = e.target.value;
+            });
+          }
+
+          renderPills();
+        } catch (err) {
+          console.error('渲染跨頁失敗：', err);
+          showToast('渲染頁面時發生錯誤，請重新整理。');
+        }
+      }
+
+      function renderPills() {
+        pagePills.innerHTML = spreads
+          .map((s, idx) => {
+            const active = idx === state.currentSpread;
+            return `
+              <button
+                type="button"
+                data-go="${idx}"
+                class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  active
+                    ? 'bg-amber-400 text-slate-950 font-bold shadow'
+                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-amber-100'
+                }"
+              >
+                ${s.pill}
+              </button>
+            `;
+          })
+          .join('');
+
+        pagePills.querySelectorAll('button[data-go]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.currentSpread = Number(b.getAttribute('data-go'));
+            renderSpread();
+          });
+        });
+      }
+
+      function goNext() {
+        if (state.currentSpread < spreads.length - 1) {
+          state.currentSpread += 1;
+          renderSpread();
+        }
+      }
+
+      function goPrev() {
+        if (state.currentSpread > 0) {
+          state.currentSpread -= 1;
+          renderSpread();
+        }
+      }
+
+      // ==========================================
+      // 6. 雪景粒子生成
+      // ==========================================
+      function buildSnow() {
+        snowLayer.innerHTML = '';
+        if (!state.snowEnabled) return;
+        const flakes = ['❄', '•', '✦', '•'];
+        for (let i = 0; i < 24; i++) {
+          const el = document.createElement('span');
+          el.className = 'snowflake';
+          el.textContent = flakes[i % flakes.length];
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.fontSize = `${8 + Math.random() * 10}px`;
+          el.style.opacity = `${0.3 + Math.random() * 0.5}`;
+          el.style.animationDuration = `${8 + Math.random() * 10}s`;
+          el.style.animationDelay = `${Math.random() * -14}s`;
+          snowLayer.appendChild(el);
+        }
+      }
+
+      // ==========================================
+      // 7. 事件監聽（翻頁、鍵盤、觸控滑動、原圖上傳、PDF列印）
+      // ==========================================
+      btnPrev.addEventListener('click', goPrev);
+      btnNext.addEventListener('click', goNext);
+      btnPrevSide.addEventListener('click', goPrev);
+      btnNextSide.addEventListener('click', goNext);
+
+      // 鍵盤左右鍵翻頁（輸入文字時不觸發）
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === 'ArrowRight') goNext();
+        if (e.key === 'ArrowLeft') goPrev();
+      });
+
+      // 手機／平板左右滑動翻頁
+      let touchStartX = 0;
+      let touchEndX = 0;
+      const bookStage = document.getElementById('book-stage');
+      bookStage.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        },
+        { passive: true }
+      );
+      bookStage.addEventListener(
+        'touchend',
+        (e) => {
+          touchEndX = e.changedTouches[0].screenX;
+          const diff = touchStartX - touchEndX;
+          if (Math.abs(diff) > 55) {
+            if (diff > 0) goNext();
+            else goPrev();
+          }
+        },
+        { passive: true }
+      );
+
+      // 開關雪花
+      document.getElementById('btn-toggle-snow').addEventListener('click', (e) => {
+        state.snowEnabled = !state.snowEnabled;
+        buildSnow();
+        const labelSpan = e.currentTarget.querySelector('span:last-child');
+        if (labelSpan) labelSpan.textContent = state.snowEnabled ? '雪花：開' : '雪花：關';
+        showToast(state.snowEnabled ? '❄️ 已開啟愛丁堡冬夜飄雪效果' : '已暫停飄雪效果');
+      });
+
+      // 打開／關閉原圖上傳彈窗
+      function openUploadModal() {
+        uploadModal.classList.remove('hidden');
+        uploadModal.classList.add('flex');
+      }
+      function closeUploadModal() {
+        uploadModal.classList.add('hidden');
+        uploadModal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-upload').addEventListener('click', openUploadModal);
+      document.getElementById('btn-close-upload').addEventListener('click', closeUploadModal);
+      document.getElementById('btn-done-upload').addEventListener('click', () => {
+        state.authorName = document.getElementById('input-author').value.trim() || '澳門親子旅遊作家';
+        state.illustratorName = document.getElementById('input-illustrator').value.trim() || '奇幻冬夜繪本工作室';
+        state.coverSlot = document.getElementById('select-cover-img').value;
+        closeUploadModal();
+        renderSpread();
+        showToast('✨ 已更新繪本插圖與出版資訊！');
+      });
+
+      // 監聽 4 個原圖檔案選擇
+      document.querySelectorAll('.upload-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          const slot = e.target.getAttribute('data-slot');
+          if (!file || !slot) return;
+          try {
+            if (state.images[slot]) {
+              URL.revokeObjectURL(state.images[slot]);
+            }
+            state.images[slot] = URL.createObjectURL(file);
+            const statusEl = document.getElementById(`status-${slot}`);
+            if (statusEl) {
+              statusEl.textContent = '已載入 ✓';
+              statusEl.className = 'text-[11px] text-emerald-400 font-semibold';
+            }
+            renderSpread();
+            showToast(`已成功載入：${file.name}`);
+          } catch (err) {
+            console.error('載入圖片失敗：', err);
+            showToast('無法讀取該圖片檔案，請確認格式為 JPG 或 PNG。');
+          }
+        });
+      });
+
+      // 重設回預設插畫
+      document.getElementById('btn-reset-imgs').addEventListener('click', () => {
+        Object.keys(state.images).forEach((k) => {
+          if (state.images[k]) URL.revokeObjectURL(state.images[k]);
+          state.images[k] = null;
+          const statusEl = document.getElementById(`status-${k}`);
+          if (statusEl) {
+            statusEl.textContent = '預設插畫';
+            statusEl.className = 'text-[11px] text-slate-400';
+          }
+        });
+        document.querySelectorAll('.upload-input').forEach((el) => (el.value = ''));
+        renderSpread();
+        showToast('已恢復為內建預設繪本插畫');
+      });
+
+      // 列印 / 匯出 PDF 樣書（自動展開全部 10 個跨頁）
+      document.getElementById('btn-print').addEventListener('click', () => {
+        const printRoot = document.getElementById('print-all-root');
+        printRoot.innerHTML = spreads
+          .map((s) => `<div class="print-spread">${s.render()}</div>`)
+          .join('');
+        showToast('正在開啟列印對話框，請選擇「另存為 PDF」與橫向列印。');
+        setTimeout(() => {
+          window.print();
+        }, 250);
+      });
+
+      // 初始化
+      window.addEventListener('load', () => {
+        buildSnow();
+        renderSpread();
+      });
+    })();
+  </script>
+</body>
+</html>
